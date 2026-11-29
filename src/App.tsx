@@ -12,11 +12,29 @@ import cyberspellWordmark from '../assets/Cyberspell logo just text.png'
 const reveal = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .2 }, transition: { duration: .7 } }
 const iconMap = { spotify: Music2, youtube: Video, bandcamp: Radio, soundcloud: Radio, instagram: Camera, email: Mail }
 
+function GlassTelemetry() {
+  return <span className="glass-telemetry" aria-hidden="true">
+    <span className="glass-microtext">0xA7 ∷ 03.F9<br />Δ8 / 11.0C / Ξ2<br />01.7D ∷ 8F.04</span>
+    <span className="glass-chart" />
+  </span>
+}
+
 export function App() {
   const [artLoaded, setArtLoaded] = useState(false)
   const [activeSection, setActiveSection] = useState('#home')
   const [signal, setSignal] = useState<Signal | null>(null)
   const activeSocials = Object.entries(socialLinks).filter(([, url]) => Boolean(url))
+
+  useEffect(() => {
+    const { hash, pathname, search } = window.location
+    if (!hash) return
+    const section = navItems.some(item => item.href === hash)
+      ? document.getElementById(hash.slice(1))
+      : null
+    window.history.replaceState(window.history.state, '', pathname + search)
+    if (hash === '#home') window.scrollTo({ top: 0, behavior: 'instant' })
+    else section?.scrollIntoView({ behavior: 'instant' })
+  }, [])
 
   const needsSignal = signal === null
   useEffect(() => {
@@ -59,7 +77,32 @@ export function App() {
     return () => window.removeEventListener('resize', sync)
   }, [activeSection, needsSignal])
 
-  return <div className="app-shell">
+  return <div className="app-shell" onClick={event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null
+    const href = link?.getAttribute('href')
+    if (!href || !navItems.some(item => item.href === href)) return
+    const section = document.getElementById(href.slice(1))
+    if (!section) return
+    event.preventDefault()
+    section.scrollIntoView()
+  }} onPointerMove={event => {
+    if (event.pointerType !== 'mouse') return
+    const { clientX, clientY, currentTarget } = event
+    currentTarget.style.setProperty('--uv-x', `${clientX}px`)
+    currentTarget.style.setProperty('--uv-y', `${clientY}px`)
+    currentTarget.dataset.pointerLit = 'true'
+  }} onPointerLeave={event => {
+    delete event.currentTarget.dataset.pointerLit
+  }}>
+    <div className="uv-inscriptions" aria-hidden="true">
+      <span>◇ ⟟ ⌬</span>
+      <span>⌬ ⊹ ⟐</span>
+      <span>⟐ ⟊ ◇</span>
+      <span>⟟ ◈ ⟊</span>
+      <span>⊹ ⌬ ⟟</span>
+      <span>◈ ⟐ ⊹</span>
+    </div>
     <div className="scanlines" aria-hidden="true" /><div className="particles" aria-hidden="true" />
     <AmbientSymbols />
     <Nav activeSection={activeSection} onSignal={(href, source) => {
@@ -121,8 +164,12 @@ export function App() {
           <div className="project-copy">
             <p>CYBΞRSPΞLL exists at the intersection of ancient mysticism and futuristic technology.</p>
             <p>Blending dark electronic soundscapes, aggressive rhythms, haunting melodies, and cybernetic textures, the project explores a world where magic is no longer supernatural — it is encoded.</p>
-            <blockquote>Every frequency is an invocation.<br />Every rhythm is a ritual.<br />Every transmission is a spell.</blockquote>
-            <p className="closing">Break the code.<br />Break the cycle.<br /><strong>Break the pattern.</strong></p>
+            <div className="quote-glass">
+              <blockquote><GlassTelemetry />Every frequency is an invocation.<br />Every rhythm is a ritual.<br />Every transmission is a spell.</blockquote>
+            </div>
+            <div className="quote-glass quote-glass--reverse">
+              <p className="closing"><GlassTelemetry />Break the code.<br />Break the cycle.<br /><strong>Break the pattern.</strong></p>
+            </div>
           </div>
         </motion.div>
       </section>
@@ -140,3 +187,4 @@ export function App() {
     </footer>
   </div>
 }
+
