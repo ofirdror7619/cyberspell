@@ -14,38 +14,6 @@ a { color: inherit; text-decoration: none; }
 .app-shell::before { content: ''; position: fixed; inset: 0; opacity: .055; pointer-events: none; background-image: linear-gradient(rgba(53,233,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(53,233,255,.18) 1px, transparent 1px); background-size: 80px 80px; mask-image: linear-gradient(to bottom, black, transparent 75%); }
 .scanlines { position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: .035; background: repeating-linear-gradient(0deg, transparent, transparent 3px, #fff 4px); }
 .particles { position: absolute; inset: 0; pointer-events: none; opacity: .3; background-image: radial-gradient(circle, #35e9ff 1px, transparent 1.5px), radial-gradient(circle, #ff2b9d 1px, transparent 1.5px); background-size: 150px 170px, 220px 190px; animation: drift 25s linear infinite; }
-.uv-inscriptions { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  :is(.hero-copy, .section, footer) :is(h1, h2, h3, p, blockquote, small):hover {
-    text-shadow: 0 0 12px #35e9ff55;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .uv-inscriptions {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    opacity: 0;
-    mask-image: radial-gradient(circle 125px at var(--uv-x, -200px) var(--uv-y, -200px), #000, transparent);
-    color: #cea5ff;
-  }
-  .app-shell[data-pointer-lit] .uv-inscriptions { opacity: .85; }
-  .uv-inscriptions span {
-    position: absolute;
-    font: 400 clamp(1.1rem, 2vw, 1.7rem)/1 system-ui, sans-serif;
-    letter-spacing: .25em;
-    white-space: nowrap;
-    text-shadow: 0 0 12px #ad54ff;
-  }
-  .uv-inscriptions span:nth-child(1) { top: 24%; left: 12%; rotate: -9deg; }
-  .uv-inscriptions span:nth-child(2) { top: 34%; right: 10%; rotate: 8deg; }
-  .uv-inscriptions span:nth-child(3) { top: 57%; left: 7%; rotate: -12deg; }
-  .uv-inscriptions span:nth-child(4) { top: 60%; right: 7%; rotate: 12deg; }
-  .uv-inscriptions span:nth-child(5) { top: 82%; left: 18%; rotate: 5deg; }
-  .uv-inscriptions span:nth-child(6) { top: 84%; right: 17%; rotate: -6deg; }
-}
 .ambient-traces {
   position: fixed;
   inset: 82px 0 0;
@@ -160,13 +128,66 @@ footer { position: relative; z-index: 2; padding: 3rem clamp(1.25rem, 8vw, 8rem)
 .footer-brand { display: block; width: min(100%, 24rem); height: auto; margin-inline: auto; mix-blend-mode: screen; }
 .footer-brand + p { color: #ff4ba9; letter-spacing: .22em; font-weight: 700; }.footer-brand ~ small { color: #52616a; font-size: .72rem; letter-spacing: .1em; }
 @keyframes artPulse { 50% { filter: saturate(1.05) contrast(1.12) brightness(1.05); transform: scale(1.005); } } @keyframes blink { 50% { opacity: .35; } } @keyframes drift { to { transform: translateY(170px); } } @keyframes eq { to { transform: scaleY(.28); } }
+.portrait-scan {
+  width: min(100%, 28rem);
+  margin: 2rem 0 0;
+}
+.portrait-scan-frame {
+  position: relative;
+  padding: 1px;
+  background: linear-gradient(135deg, #7ceeff, #214650 35%, #214650 72%, #7ceeff);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
 .project-portrait {
   display: block;
-  width: min(100%, 28rem);
+  width: 100%;
   height: auto;
-  margin-top: 2rem;
-  border: 1px solid #ff2b9d55;
-  box-shadow: 0 0 2rem #ff2b9d1a;
+}
+.portrait-scan-overlay {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: inset 0 0 28px #05101788;
+}
+.portrait-scan-line {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #8df7ff, transparent);
+  box-shadow: 0 0 9px #35e9ff;
+  animation: portrait-sweep 20s linear infinite;
+}
+@keyframes portrait-sweep {
+  0% { top: 0; opacity: 0; }
+  8% { opacity: .58; }
+  64% { opacity: .58; }
+  74%, 100% { top: 100%; opacity: 0; }
+}
+.portrait-target {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  translate: -50% -50%;
+  border: 1px solid #bffaffaa;
+  border-inline-color: transparent;
+  rotate: 45deg;
+  box-shadow: 0 0 8px #35e9ff38;
+}
+.portrait-target--shoulder { left: 21%; top: 30%; }
+.portrait-target--chest { left: 59%; top: 39%; }
+.portrait-target--arm { left: 15%; top: 59%; }
+.portrait-scan figcaption {
+  padding: .55rem .7rem;
+  border-bottom: 1px solid #35e9ff44;
+  background: #07151bdd;
+  color: #a7dce5;
+  font: .75rem/1.5 monospace;
+  letter-spacing: .04em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-scan-line { display: none; }
 }
 .quote-glass {
   margin: 2.5rem 0;
@@ -174,10 +195,103 @@ footer { position: relative; z-index: 2; padding: 3rem clamp(1.25rem, 8vw, 8rem)
   --glass-angle: 19deg;
   --glass-center-offset: 4%;
 }
-.quote-glass--reverse {
-  --glass-angle: -19deg;
-  --glass-center-offset: -4%;
+.glass-projector {
+  position: relative;
+  display: block;
+  width: 3.75rem;
+  height: .65rem;
+  margin: 1.1rem auto 0;
+  border: 1px solid #435963;
+  border-radius: 3px;
+  background: linear-gradient(#38464f, #111b23 55%, #070c10 56%);
+  box-shadow: 0 3px 5px #0009;
 }
+.glass-projector::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 6rem;
+  height: 1.5rem;
+  translate: -50%;
+  background: linear-gradient(0deg, #6cf1ffaf, #35e9ff15);
+  clip-path: polygon(9% 0, 49% 100%, 49% 0, 51% 0, 51% 100%, 91% 0, 94% 0, 53% 100%, 47% 100%, 6% 0);
+  pointer-events: none;
+}
+.glass-projector::after {
+  content: '';
+  position: absolute;
+  inset: 0 40% auto;
+  height: 2px;
+  background: #8cf5ff;
+  box-shadow: 0 0 6px #35e9ff;
+}
+.ritual-terminal {
+  margin: 2.5rem 0 0;
+  width: min(100%, 28rem);
+  padding: .8rem;
+  border: 1px solid #3c5058;
+  border-radius: 6px;
+  background: linear-gradient(150deg, #1a232a, #0b1015 65%);
+  box-shadow: inset 0 1px #ffffff15, 0 5px 14px #0007;
+  font: .9rem/1.65 monospace;
+}
+.ritual-terminal-label {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: 0 0 .6rem;
+  color: #98b3bd;
+  font-size: .75rem;
+  letter-spacing: .12em;
+}
+.ritual-terminal-active { color: #58eaff; }
+.ritual-terminal-active::after {
+  content: '';
+  display: inline-block;
+  width: .4rem;
+  height: .4rem;
+  margin-inline-start: .4rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px #35e9ff66;
+  vertical-align: .08em;
+}
+.ritual-terminal-override {
+  margin-top: .55rem;
+  color: #98b3bd;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-align: right;
+}
+.ritual-terminal-caret {
+  display: inline-block;
+  width: .48em;
+  height: .95em;
+  margin-inline-start: .45em;
+  vertical-align: -.12em;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ritual-terminal-caret { animation: ritual-caret 1.2s step-end infinite; }
+}
+@keyframes ritual-caret {
+  50% { opacity: 0; }
+}
+.ritual-terminal-screen {
+  display: grid;
+  gap: .3rem;
+  margin: 0;
+  padding: .75rem clamp(.6rem, 2vw, 1.15rem);
+  border: 1px solid #25383f;
+  border-radius: 3px;
+  background: #04090c;
+  box-shadow: inset 0 2px 7px #000;
+  color: #c8dce1;
+  text-transform: uppercase;
+}
+.ritual-terminal-screen b { color: #7299a6; }
+.ritual-terminal-screen strong { color: #58eaff; }
 .glass-telemetry {
   position: absolute;
   inset: .55rem;
@@ -211,7 +325,7 @@ footer { position: relative; z-index: 2; padding: 3rem clamp(1.25rem, 8vw, 8rem)
   background: currentColor;
   clip-path: polygon(0 80%, 18% 58%, 35% 69%, 54% 29%, 68% 46%, 84% 22%, 100% 5%, 100% 12%, 84% 30%, 68% 54%, 54% 37%, 35% 77%, 18% 66%, 0 88%);
 }
-.project-copy .quote-glass > :is(blockquote, .closing) {
+.project-copy .quote-glass > blockquote {
   position: relative;
   left: var(--glass-center-offset);
   margin: 0;
@@ -234,9 +348,8 @@ footer { position: relative; z-index: 2; padding: 3rem clamp(1.25rem, 8vw, 8rem)
 }
 @media (max-width: 760px) {
   .quote-glass { perspective: 620px; --glass-angle: 11deg; --glass-center-offset: 2%; }
-  .quote-glass--reverse { --glass-angle: -11deg; --glass-center-offset: -2%; }
 }
-.quote-glass > :is(blockquote, .closing)::before {
+.quote-glass > blockquote::before {
   content: '';
   position: absolute;
   top: -1px;
@@ -247,13 +360,18 @@ footer { position: relative; z-index: 2; padding: 3rem clamp(1.25rem, 8vw, 8rem)
   box-shadow: 0 0 7px #35e9ff99;
   pointer-events: none;
 }
-.quote-glass > :is(blockquote, .closing)::after {
+.quote-glass > blockquote::after {
   content: '';
   position: absolute;
   inset: .45rem;
   border: 1px solid #65eaff24;
   border-radius: 5px;
   pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.hero-copy, .section, footer) :is(h1, h2, h3, p, blockquote, small):hover {
+    text-shadow: 0 0 8px #35e9ff80, 0 0 18px #35e9ff45;
+  }
 }
 .contact-section { background: radial-gradient(circle, #251031a6 0%, #030408b3 55%); }
 @media (max-width: 760px) {

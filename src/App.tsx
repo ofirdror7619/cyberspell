@@ -86,23 +86,7 @@ export function App() {
     if (!section) return
     event.preventDefault()
     section.scrollIntoView()
-  }} onPointerMove={event => {
-    if (event.pointerType !== 'mouse') return
-    const { clientX, clientY, currentTarget } = event
-    currentTarget.style.setProperty('--uv-x', `${clientX}px`)
-    currentTarget.style.setProperty('--uv-y', `${clientY}px`)
-    currentTarget.dataset.pointerLit = 'true'
-  }} onPointerLeave={event => {
-    delete event.currentTarget.dataset.pointerLit
   }}>
-    <div className="uv-inscriptions" aria-hidden="true">
-      <span>◇ ⟟ ⌬</span>
-      <span>⌬ ⊹ ⟐</span>
-      <span>⟐ ⟊ ◇</span>
-      <span>⟟ ◈ ⟊</span>
-      <span>⊹ ⌬ ⟟</span>
-      <span>◈ ⟐ ⊹</span>
-    </div>
     <div className="scanlines" aria-hidden="true" /><div className="particles" aria-hidden="true" />
     <AmbientSymbols />
     <Nav activeSection={activeSection} onSignal={(href, source) => {
@@ -143,6 +127,18 @@ export function App() {
             <div className="track-meta"><p>{track.year}</p><h3>{track.title}</h3><span className="status"><i />{track.status}</span></div>
             <AudioPlayer track={track} />
           </article>)}
+          <div className="ritual-terminal">
+            <div className="ritual-terminal-label">
+              <span className="ritual-terminal-active">ACTIVE</span>
+              <span>RITUAL PROTOCOL</span>
+            </div>
+            <p className="ritual-terminal-screen">
+              <span><b aria-hidden="true">&gt;</b> Break the code.</span>
+              <span><b aria-hidden="true">&gt;</b> Break the cycle.</span>
+              <strong><b aria-hidden="true">&gt;</b> Break the pattern.<span className="ritual-terminal-caret" aria-hidden="true" /></strong>
+            </p>
+            <div className="ritual-terminal-override">SYSTEM OVERRIDE</div>
+          </div>
         </motion.div>
       </section>
 
@@ -151,24 +147,33 @@ export function App() {
           <div>
             <p className="eyebrow">THE PROJECT</p>
             <h2>MAGIC IS NO LONGER<br />SUPERNATURAL.<br /><span>IT IS ENCODED.</span></h2>
-            <img
-              className="project-portrait"
-              src={cyberspellFigure}
-              alt="A hooded cyberpunk sorcerer conjuring a glowing pink sigil"
-              width={1199}
-              height={1312}
-              loading="lazy"
-              decoding="async"
-            />
+            <figure className="portrait-scan">
+              <div className="portrait-scan-frame">
+                <img
+                  className="project-portrait"
+                  src={cyberspellFigure}
+                  alt="A hooded cyberpunk sorcerer conjuring a glowing pink sigil"
+                  width={1199}
+                  height={1312}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="portrait-scan-overlay" aria-hidden="true">
+                  <span className="portrait-scan-line" />
+                  <span className="portrait-target portrait-target--shoulder" />
+                  <span className="portrait-target portrait-target--chest" />
+                  <span className="portrait-target portrait-target--arm" />
+                </div>
+              </div>
+              <figcaption>ENTITY: CYBERSPELL // CLASS: TECHNO-SORCERER</figcaption>
+            </figure>
           </div>
           <div className="project-copy">
             <p>CYBΞRSPΞLL exists at the intersection of ancient mysticism and futuristic technology.</p>
             <p>Blending dark electronic soundscapes, aggressive rhythms, haunting melodies, and cybernetic textures, the project explores a world where magic is no longer supernatural — it is encoded.</p>
             <div className="quote-glass">
               <blockquote><GlassTelemetry />Every frequency is an invocation.<br />Every rhythm is a ritual.<br />Every transmission is a spell.</blockquote>
-            </div>
-            <div className="quote-glass quote-glass--reverse">
-              <p className="closing"><GlassTelemetry />Break the code.<br />Break the cycle.<br /><strong>Break the pattern.</strong></p>
+              <span className="glass-projector" aria-hidden="true" />
             </div>
           </div>
         </motion.div>
