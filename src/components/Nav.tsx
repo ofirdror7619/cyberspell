@@ -8,7 +8,11 @@ export function Nav() {
     <a className="brand" href="#home" aria-label="Cyberspell home">CYB<span>Ξ</span>RSP<span>Ξ</span>LL</a>
     <button className="menu-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Toggle navigation">{open ? <X /> : <Menu />}</button>
     <nav className={open ? 'nav-links open' : 'nav-links'} aria-label="Primary navigation">
-      {navItems.map(item => <a key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}
+      {navItems.map((item, index) => <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
+        <i aria-hidden="true" />
+        <span>{item.label}</span>
+        <small aria-hidden="true">0{index + 1}</small>
+      </a>)}
     </nav>
   </header>
 }
