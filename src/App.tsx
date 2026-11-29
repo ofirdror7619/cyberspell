@@ -4,6 +4,7 @@ import { Camera, Mail, Music2, Radio, Video } from 'lucide-react'
 import { AudioPlayer } from './components/AudioPlayer'
 import { AmbientSymbols } from './components/AmbientSymbols'
 import { Nav } from './components/Nav'
+import { NavigationSignal, type Signal } from './components/NavigationSignal'
 import { navItems, socialLinks, tracks } from './config'
 import cyberspellFigure from '../assets/Cyberspell Figure.png'
 import cyberspellWordmark from '../assets/Cyberspell logo just text.png'
@@ -14,8 +15,10 @@ const iconMap = { spotify: Music2, youtube: Video, bandcamp: Radio, soundcloud: 
 export function App() {
   const [artLoaded, setArtLoaded] = useState(false)
   const [activeSection, setActiveSection] = useState('#home')
+  const [signal, setSignal] = useState<Signal | null>(null)
   const activeSocials = Object.entries(socialLinks).filter(([, url]) => Boolean(url))
 
+  const needsSignal = signal === null
   useEffect(() => {
     const sections = navItems.map(({ href }) => document.getElementById(href.slice(1)))
     let frame = 0
@@ -42,10 +45,29 @@ export function App() {
     }
   }, [])
 
+  useEffect(() => {
+    const sync = () => {
+      const led = document.querySelector('.nav-links [aria-current="location"] i')?.getBoundingClientRect()
+      const origin = led?.width ? led : document.querySelector('.menu-toggle')?.getBoundingClientRect()
+      if (!origin?.width) return
+      setSignal(current => current && !current.idle
+        ? current
+        : { href: activeSection, x: origin.left + origin.width / 2, y: origin.top + origin.height / 2, startScroll: window.scrollY, idle: true })
+    }
+    sync()
+    window.addEventListener('resize', sync)
+    return () => window.removeEventListener('resize', sync)
+  }, [activeSection, needsSignal])
+
   return <div className="app-shell">
     <div className="scanlines" aria-hidden="true" /><div className="particles" aria-hidden="true" />
     <AmbientSymbols />
-    <Nav activeSection={activeSection} />
+    <Nav activeSection={activeSection} onSignal={(href, source) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const bounds = source.getBoundingClientRect()
+      setSignal({ href, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2, startScroll: window.scrollY })
+    }} />
+    {signal && <NavigationSignal signal={signal} onFinish={() => setSignal(null)} />}
     <div className="section-rail" aria-hidden="true">
       {navItems.map(({ href }) => <span key={href} className={href === activeSection ? 'is-active' : undefined} />)}
     </div>
@@ -54,6 +76,7 @@ export function App() {
         <div className={artLoaded ? 'hero-art-wrap is-powered' : 'hero-art-wrap'}>
           <div className="image-glow" />
           <span className="hero-power-line" aria-hidden="true" />
+          <div className="hero-spell-rings" aria-hidden="true"><span /><span /></div>
           <img
             className="hero-art"
             src="/cyberspell-artwork.png"
