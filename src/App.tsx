@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion'
-import { ArrowDown, Camera, Mail, Music2, Radio, Video } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Camera, Mail, Music2, Radio, Video } from 'lucide-react'
 import { AudioPlayer } from './components/AudioPlayer'
+import { AmbientSymbols } from './components/AmbientSymbols'
 import { Nav } from './components/Nav'
-import { socialLinks, tracks } from './config'
+import { navItems, socialLinks, tracks } from './config'
 import cyberspellFigure from '../assets/Cyberspell Figure.png'
 import cyberspellWordmark from '../assets/Cyberspell logo just text.png'
 
@@ -10,18 +12,60 @@ const reveal = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0
 const iconMap = { spotify: Music2, youtube: Video, bandcamp: Radio, soundcloud: Radio, instagram: Camera, email: Mail }
 
 export function App() {
+  const [artLoaded, setArtLoaded] = useState(false)
+  const [activeSection, setActiveSection] = useState('#home')
   const activeSocials = Object.entries(socialLinks).filter(([, url]) => Boolean(url))
+
+  useEffect(() => {
+    const sections = navItems.map(({ href }) => document.getElementById(href.slice(1)))
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const marker = window.innerHeight * .36
+      const active = sections.reduce((current, section, index) =>
+        section && section.getBoundingClientRect().top <= marker ? navItems[index].href : current,
+      navItems[0].href)
+      setActiveSection(active)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('hashchange', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('hashchange', schedule)
+    }
+  }, [])
+
   return <div className="app-shell">
     <div className="scanlines" aria-hidden="true" /><div className="particles" aria-hidden="true" />
-    <Nav />
+    <AmbientSymbols />
+    <Nav activeSection={activeSection} />
+    <div className="section-rail" aria-hidden="true">
+      {navItems.map(({ href }) => <span key={href} className={href === activeSection ? 'is-active' : undefined} />)}
+    </div>
     <main>כ
       <section id="home" className="hero">
-        <div className="hero-art-wrap"><div className="image-glow" /><img className="hero-art" src="/cyberspell-artwork.png" alt="Cyberspell cybernetic jackal artwork surrounded by a luminous magical circle" /></div>
+        <div className={artLoaded ? 'hero-art-wrap is-powered' : 'hero-art-wrap'}>
+          <div className="image-glow" />
+          <span className="hero-power-line" aria-hidden="true" />
+          <img
+            className="hero-art"
+            src="/cyberspell-artwork.png"
+            alt="Cyberspell cybernetic jackal artwork surrounded by a luminous magical circle"
+            onLoad={() => setArtLoaded(true)}
+          />
+        </div>
         <motion.div className="hero-copy" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .35, duration: 1 }}>
           <p className="eyebrow">DARK SYNTH // CYBERPUNK // TRANSMISSION 001</p>
-          <h1>ANCIENT SORCERY.<br /><span>FUTURE TECHNOLOGY.</span></h1>
+          <h1>ARCANE SORCERY.<br /><span>FUTURE TECHNOLOGY.</span></h1>
           <p className="hero-mantra">Break the Code. Break the Cycle. Break the Pattern.</p>
-          <a className="primary-cta" href="#music">ENTER THE SPELL <ArrowDown size={18} /></a>
+          <a className="primary-cta" href="#project">EXPLORE THE PROJECT</a>
         </motion.div>
         <div className="hero-index" aria-hidden="true">33.0138° N / SIGNAL ACTIVE</div>
       </section>
