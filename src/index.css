@@ -387,13 +387,48 @@ footer { position: relative; z-index: 2; padding: 3rem clamp(1.25rem, 8vw, 8rem)
   src: url('/cyberspell-bars.ttf') format('truetype');
   font-weight: 400 900;
   font-display: swap;
-  unicode-range: U+0045, U+0065, U+039E;
+  unicode-range: U+039E;
 }
 
-:root { font-family: 'Cyberspell Bars', 'Rajdhani', sans-serif; }
-.nav-links a, .eyebrow { font-family: 'Cyberspell Bars', 'Rajdhani', sans-serif; }
-.brand, h1, h2, h3, .primary-cta, .preview-state span {
+@font-face {
+  font-family: 'Cyberspell Display';
+  src: url('/fonts/cyberspell-display.woff2') format('woff2'),
+       url('/fonts/cyberspell-display.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --site-font: 'Cyberspell Bars', 'Cyberspell Display', 'Rajdhani', sans-serif;
+  font-family: var(--site-font);
+}
+.brand {
   font-family: 'Cyberspell Bars', 'Oxanium', 'Rajdhani', sans-serif;
+}
+
+h1, h2, h3, .nav-links a, .nav-links a small, .eyebrow,
+.primary-cta, .preview-state span, .portrait-scan figcaption,
+.ritual-terminal, .glass-microtext {
+  font-family: var(--site-font);
+  font-weight: 400;
+}
+
+.project-copy { overflow-wrap: anywhere; }
+
+@media (width > 760px) {
+  .project-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .project-grid > :first-child { container-type: inline-size; }
+  .project-section h2 { font-size: min(4.5vw, 9.5cqi, 5rem); }
+  .project-copy { padding-left: clamp(1.25rem, 2.5vw, 2rem); }
+}
+
+@media (max-width: 760px) {
+  .section-heading h2 { font-size: clamp(1.75rem, 7.25vw, 2.85rem); }
+  .project-section h2 { font-size: clamp(1.7rem, 7vw, 2.4rem); }
 }
 
 .nav-links a[aria-current='location'] {
