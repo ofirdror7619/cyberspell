@@ -5,7 +5,7 @@ import { AudioPlayer } from './components/AudioPlayer'
 import { AmbientSymbols } from './components/AmbientSymbols'
 import { Nav } from './components/Nav'
 import { NavigationSignal, type Signal } from './components/NavigationSignal'
-import { navItems, socialLinks, tracks } from './config'
+import { navItems, socialLinks, terminology, tracks } from './config'
 import cyberspellFigure from '../assets/Cyberspell Figure.png'
 import cyberspellWordmark from '../assets/Cyberspell logo just text.png'
 
@@ -112,7 +112,7 @@ export function App() {
           />
         </div>
         <motion.div className="hero-copy" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .35, duration: 1 }}>
-          <p className="eyebrow">DARK SYNTH // CYBERPUNK // TRANSMISSION 001</p>
+          <p className="eyebrow">ENCRYPTED SIGNAL // DECODED SPELL SEQUENCE 001</p>
           <h1>ARCANE SORCERY.<br /><span>FUTURE TECHNOLOGY.</span></h1>
           <p className="hero-mantra">Break the Code. Break the Cycle. Break the Pattern.</p>
           <a className="primary-cta" href="#project">EXPLORE THE PROJECT</a>
@@ -122,20 +122,20 @@ export function App() {
 
       <section id="music" className="section music-section">
         <motion.div {...reveal}>
-          <div className="section-heading"><p className="eyebrow">LATEST TRANSMISSION</p><h2>CYBERMANCY</h2><span className="signal-line" /></div>
-          {tracks.map(track => <article className="track" key={track.title}>
-            <div className="track-meta"><p>{track.year}</p><h3>{track.title}</h3><span className="status"><i />{track.status}</span></div>
-            <AudioPlayer track={track} />
-          </article>)}
+          <div className="section-heading"><p className="eyebrow">{terminology.newlyDecoded}</p><h2>{terminology.archive}</h2><span className="signal-line" /></div>
+          <AudioPlayer tracks={tracks} />
           <div className="ritual-terminal">
             <div className="ritual-terminal-label">
               <span className="ritual-terminal-active">ACTIVE</span>
               <span>RITUAL PROTOCOL</span>
             </div>
             <p className="ritual-terminal-screen">
-              <span><b aria-hidden="true">&gt;</b> Break the code.</span>
-              <span><b aria-hidden="true">&gt;</b> Break the cycle.</span>
-              <strong><b aria-hidden="true">&gt;</b> Break the pattern.<span className="ritual-terminal-caret" aria-hidden="true" /></strong>
+              <span>Amon Ra fell when power became arrogance.</span>
+              <span className="ritual-terminal-paragraph">Millennia have passed.</span>
+              <span>Our gods have changed.</span>
+              <span>Our nature has not.</span>
+              <span className="ritual-terminal-paragraph">Those who forget the fall of gods...</span>
+              <strong className="ritual-terminal-paragraph">Are destined to fall like them.<span className="ritual-terminal-caret" aria-hidden="true" /></strong>
             </p>
             <div className="ritual-terminal-override">SYSTEM OVERRIDE</div>
           </div>
@@ -171,8 +171,9 @@ export function App() {
           <div className="project-copy">
             <p>CYBΞRSPΞLL exists at the intersection of ancient mysticism and futuristic technology.</p>
             <p>Blending dark electronic soundscapes, aggressive rhythms, haunting melodies, and cybernetic textures, the project explores a world where magic is no longer supernatural — it is encoded.</p>
+            <p>Created by an experienced musician and composer with deep roots in metal, CYBΞRSPΞLL represents a new chapter in an ongoing musical journey, bringing the intensity, darkness, and melodic depth of metal into the realm of electronic music.</p>
             <div className="quote-glass">
-              <blockquote><GlassTelemetry />Every frequency is an invocation.<br />Every rhythm is a ritual.<br />Every transmission is a spell.</blockquote>
+              <blockquote><GlassTelemetry />Every composition is an encrypted spell.<br />Every transmission is an invocation.</blockquote>
               <span className="glass-projector" aria-hidden="true" />
             </div>
           </div>
