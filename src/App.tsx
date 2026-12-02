@@ -112,7 +112,7 @@ export function App() {
           />
         </div>
         <motion.div className="hero-copy" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .35, duration: 1 }}>
-          <p className="eyebrow">ENCRYPTED SIGNAL // DECODED SPELL SEQUENCE 001</p>
+          <p className="eyebrow">MELODIC DARKSYNTH // ENCRYPTED SPELL SIGNALS</p>
           <h1>ARCANE SORCERY.<br /><span>FUTURE TECHNOLOGY.</span></h1>
           <p className="hero-mantra">Break the Code. Break the Cycle. Break the Pattern.</p>
           <a className="primary-cta" href="#project">EXPLORE THE PROJECT</a>
