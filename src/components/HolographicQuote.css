@@ -1,0 +1,104 @@
+.quote-hologram {
+  container-type: inline-size;
+  max-inline-size: calc(100vw - 4.5rem);
+  margin: 2.5rem 0;
+  perspective: 680px;
+  perspective-origin: 52% 48%;
+}
+
+.quote-hologram-stack {
+  position: relative;
+  min-height: 13rem;
+  aspect-ratio: 1.95;
+  transform-style: preserve-3d;
+  animation: quote-float 10s ease-in-out infinite alternate;
+}
+
+.quote-pane {
+  position: absolute;
+  display: grid;
+  align-items: center;
+  border-radius: 3% / 6%;
+  background: linear-gradient(132deg, #61ecff16, #031d261c 44%, #10748525);
+  box-shadow: inset 0 0 14px #3adfff22, inset 1px 1px #bcfbff65, 1px 0 #28b4cd88;
+  transform: translateZ(var(--depth)) rotateY(19deg) rotateX(5deg);
+}
+
+.quote-pane::before,
+.quote-pane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.quote-pane::before {
+  background: url('../../assets/quote-hud.png') center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: var(--hud-opacity, .8);
+}
+
+.quote-pane::after {
+  background:
+    repeating-linear-gradient(0deg, #7dedff0b 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, transparent 45%, #71edff24 49.8%, #86f6ff48 50%, transparent 51%);
+  background-size: auto, 100% 220%;
+  animation: quote-sweep 9s linear infinite;
+}
+
+.quote-pane--rear {
+  inset: 22% 35% 18% 0;
+  --depth: -125px;
+  --hud-opacity: .36;
+}
+
+.quote-pane--middle {
+  inset: 12% 19% 10% 7%;
+  --depth: -60px;
+  --hud-opacity: .55;
+}
+
+.quote-pane--front {
+  inset: 3% 1% 3% 18%;
+  --depth: 0px;
+}
+
+.project-copy .quote-pane blockquote {
+  position: relative;
+  z-index: 1;
+  margin: 0 5%;
+  padding: .6em .75em;
+  border: 0;
+  background: linear-gradient(90deg, #04161cce, #03141c88);
+  color: #ccfbff;
+  font: 400 clamp(.74rem, 2.65cqi, 1.2rem)/1.55 var(--site-font);
+  text-shadow: 0 0 10px #4cddff86;
+}
+
+.quote-pane blockquote span {
+  display: block;
+  padding-inline-start: .65em;
+  border-inline-start: 2px solid #fa56c2b0;
+}
+
+.quote-pane blockquote span + span { margin-top: .35em; }
+
+@keyframes quote-float {
+  from { transform: translateY(2px) rotateY(-2deg); }
+  to { transform: translateY(-5px) rotateY(2deg); }
+}
+
+@keyframes quote-sweep {
+  from { background-position: 0 0, 0 115%; }
+  to { background-position: 0 8px, 0 -15%; }
+}
+
+@media (max-width: 480px) {
+  .quote-pane--front { inset-inline: 14% 3%; }
+  .quote-pane { transform: translateZ(var(--depth)) rotateY(12deg) rotateX(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-hologram-stack, .quote-pane::after { animation: none; }
+}

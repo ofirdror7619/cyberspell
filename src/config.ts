@@ -2,6 +2,8 @@ import amonRaAudio from '../assets/Cyberspell - The Fall Of Amon Ra v12 After Mi
 import downwardAudio from '../assets/Cyberspell - Downward Spiral To Hell v12.mp3'
 import amonRaArtwork from '../assets/The Fall Of Amon Ra Cover Photo.png'
 import downwardArtwork from '../assets/Downward Spiral To Hell Cover Photo.png'
+import amonRaRitual from './rituals/amon-ra.txt?raw'
+import downwardRitual from './rituals/downward-spiral.txt?raw'
 
 export type Track = {
   id: string
@@ -9,11 +11,12 @@ export type Track = {
   artist: string
   audioSrc: string
   artwork: string
+  ritualText?: string
 }
 
 export const tracks: Track[] = [
-  { id: 'amon-ra', title: 'THE FALL OF AMON RA', artist: 'CYBERSPELL', audioSrc: amonRaAudio, artwork: amonRaArtwork },
-  { id: 'downward-spiral', title: 'DOWNWARD SPIRAL TO HELL', artist: 'CYBERSPELL', audioSrc: downwardAudio, artwork: downwardArtwork },
+  { id: 'amon-ra', title: 'THE FALL OF AMON RA', artist: 'CYBERSPELL', audioSrc: amonRaAudio, artwork: amonRaArtwork, ritualText: amonRaRitual },
+  { id: 'downward-spiral', title: 'DOWNWARD SPIRAL TO HELL', artist: 'CYBERSPELL', audioSrc: downwardAudio, artwork: downwardArtwork, ritualText: downwardRitual },
 ]
 
 export const terminology = {

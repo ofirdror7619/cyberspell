@@ -8,10 +8,14 @@ import { OccultSeal } from './OccultSeal'
 const formatTime = (value: number) => Number.isFinite(value) ? `${Math.floor(value / 60)}:${Math.floor(value % 60).toString().padStart(2, '0')}` : '0:00'
 type AudioEngine = { context: AudioContext; analyser: AnalyserNode; source: MediaElementAudioSourceNode }
 
-export function AudioPlayer({ tracks }: { tracks: Track[] }) {
+export function AudioPlayer({ tracks, trackIndex, setTrackIndex }: {
+  tracks: Track[]
+  trackIndex: number
+  setTrackIndex: (index: number) => void
+}) {
   const audioRef = useRef<HTMLAudioElement>(null), canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<AudioEngine | null>(null), pendingPlayRef = useRef(false), playingRef = useRef(false)
-  const [trackIndex, setTrackIndex] = useState(0), [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [current, setCurrent] = useState(0), [duration, setDuration] = useState(0)
   const [volume, setVolume] = useState(.82), [lastVolume, setLastVolume] = useState(.82)
   const [loading, setLoading] = useState(true), [error, setError] = useState('')
@@ -20,15 +24,49 @@ export function AudioPlayer({ tracks }: { tracks: Track[] }) {
   useEffect(() => { playingRef.current = playing }, [playing])
   useEffect(() => { if (audioRef.current) audioRef.current.volume = volume }, [volume])
   const prepareAudio = useCallback(async () => {
-    const audio = audioRef.current; if (!audio) return false
+    const audio = audioRef.current
+    if (!audio || !window.AudioContext) return
+    let newContext: AudioContext | undefined
     try {
-      if (!engineRef.current) { const context = new AudioContext(), analyser = context.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .8; const source = context.createMediaElementSource(audio); source.connect(analyser); analyser.connect(context.destination); engineRef.current = { context, analyser, source } }
-      if (engineRef.current.context.state === 'suspended') await engineRef.current.context.resume()
-      return true
-    } catch { setError('AUDIO ENGINE OFFLINE'); return false }
+      if (engineRef.current) {
+        await engineRef.current.context.resume()
+        return
+      }
+      const context = new AudioContext()
+      newContext = context
+      await context.resume()
+      if (context.state !== 'running' || audioRef.current !== audio || engineRef.current) {
+        await context.close()
+        return
+      }
+      const analyser = context.createAnalyser()
+      analyser.fftSize = 256
+      analyser.smoothingTimeConstant = .8
+      analyser.connect(context.destination)
+      const source = context.createMediaElementSource(audio)
+      source.connect(analyser)
+      engineRef.current = { context, analyser, source }
+    } catch {
+      // Keep native playback available when Web Audio cannot start.
+      if (newContext && newContext.state !== 'closed') void newContext.close().catch(() => {})
+    }
   }, [])
-  const play = useCallback(async () => { if (!audioRef.current || !track || !await prepareAudio()) return; try { await audioRef.current.play() } catch { setError('TRANSMISSION BLOCKED — PRESS PLAY') } }, [prepareAudio, track])
-  const selectTrack = useCallback((index: number, continuePlaying = playingRef.current) => { if (!tracks.length) return; pendingPlayRef.current = continuePlaying; setTrackIndex((index + tracks.length) % tracks.length) }, [tracks.length])
+  const play = useCallback(async () => {
+    const audio = audioRef.current
+    if (!audio) return
+    const source = audio.src
+    setError('')
+    try {
+      const playback = audio.play()
+      void prepareAudio()
+      await playback
+    } catch (reason) {
+      if (audio.src !== source || (reason instanceof DOMException && reason.name === 'AbortError')) return
+      setLoading(false)
+      setError(audio.error ? 'AUDIO FILE UNAVAILABLE' : 'TRANSMISSION BLOCKED — PRESS PLAY')
+    }
+  }, [prepareAudio])
+  const selectTrack = useCallback((index: number, continuePlaying = playingRef.current) => { if (!tracks.length) return; pendingPlayRef.current = continuePlaying; setTrackIndex((index + tracks.length) % tracks.length) }, [tracks.length, setTrackIndex])
   useEffect(() => { const audio = audioRef.current; if (!audio || !track) return; audio.pause(); audio.src = track.audioSrc; audio.load(); setCurrent(0); setDuration(0); setLoading(true); setError(''); if (pendingPlayRef.current) { pendingPlayRef.current = false; void play() } }, [track, play])
 
   useEffect(() => {
@@ -43,6 +81,15 @@ export function AudioPlayer({ tracks }: { tracks: Track[] }) {
   if (!track) return <div className="player-empty">NO AUDIO TRANSMISSIONS FOUND</div>
   const progress = duration ? Math.min(100, current / duration * 100) : 0, muted = volume === 0
   const seek = (value: number) => { if (audioRef.current) { audioRef.current.currentTime = value; setCurrent(value) } }
+  const playFromPlaylist = (index: number) => {
+    if (index !== trackIndex) {
+      selectTrack(index, true)
+    } else if (playing) {
+      audioRef.current?.pause()
+    } else {
+      void play()
+    }
+  }
 
   return <article className={`spell-device${playing ? ' is-playing' : ''}`} aria-label={`${track.title} by ${track.artist} audio player`}>
     <audio ref={audioRef} preload="metadata" onPlay={() => { setPlaying(true); setLoading(false) }} onPause={() => setPlaying(false)} onWaiting={() => setLoading(true)} onPlaying={() => setLoading(false)} onCanPlay={() => setLoading(false)} onLoadedMetadata={e => { setDuration(e.currentTarget.duration); setLoading(false) }} onTimeUpdate={e => setCurrent(e.currentTarget.currentTime)} onError={() => { setLoading(false); setError('AUDIO FILE UNAVAILABLE') }} onEnded={() => selectTrack(trackIndex + 1, true)} />
@@ -55,7 +102,7 @@ export function AudioPlayer({ tracks }: { tracks: Track[] }) {
       <div className="device-timeline"><span>{formatTime(current)}</span><input aria-label="Playback position" type="range" min="0" max={duration || 0} step=".01" value={Math.min(current, duration || 0)} disabled={!duration} style={{ '--range-progress': `${progress}%` } as React.CSSProperties} onChange={e => seek(Number(e.target.value))} /><span>{formatTime(duration)}</span></div>
       <div className="console-status" role="status">{error ? <><AlertTriangle />{error}</> : loading ? <><Loader2 className="spin" />ESTABLISHING SIGNAL</> : playing ? 'TRANSMISSION ACTIVE' : 'SIGNAL READY'}</div>
     </section>
-    <section className="device-playlist" aria-label="Playlist"><div className="playlist-label">SPELL ARCHIVE <span>{tracks.length.toString().padStart(2, '0')}</span></div><ol>{tracks.map((item, index) => <li key={item.id}><button className={index === trackIndex ? 'active' : ''} aria-current={index === trackIndex ? 'true' : undefined} onClick={() => selectTrack(index)}><img src={item.artwork} alt="" /><span><strong>{item.title}</strong><small>{item.artist}</small></span><i>{index === trackIndex && playing ? 'Ⅱ' : '▶'}</i></button></li>)}</ol></section>
+    <section className="device-playlist" aria-label="Playlist"><div className="playlist-label">SPELL ARCHIVE <span>{tracks.length.toString().padStart(2, '0')}</span></div><ol>{tracks.map((item, index) => <li key={item.id}><button className={index === trackIndex ? 'active' : ''} aria-current={index === trackIndex ? 'true' : undefined} onClick={() => playFromPlaylist(index)}><img src={item.artwork} alt="" /><span><strong>{item.title}</strong><small>{item.artist}</small></span><i>{index === trackIndex && playing ? 'Ⅱ' : '▶'}</i></button></li>)}</ol></section>
     <div className="device-controls"><button className="metal-key" onClick={() => selectTrack(trackIndex - 1)} aria-label="Previous track"><SkipBack /></button><button className="metal-key primary" onClick={() => playing ? audioRef.current?.pause() : void play()} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause /> : <Play />}</button><button className="metal-key" onClick={() => selectTrack(trackIndex + 1)} aria-label="Next track"><SkipForward /></button><div className="device-volume"><button onClick={() => { if (muted) setVolume(lastVolume); else { setLastVolume(volume); setVolume(0) } }} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <VolumeX /> : <Volume2 />}</button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value={volume} style={{ '--range-progress': `${volume * 100}%` } as React.CSSProperties} onChange={e => setVolume(Number(e.target.value))} /></div></div>
   </article>
 }

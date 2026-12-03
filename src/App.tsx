@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Camera, Mail, Music2, Radio, Video } from 'lucide-react'
+import { HolographicQuote } from './components/HolographicQuote'
 import { AudioPlayer } from './components/AudioPlayer'
+import { RitualText } from './components/RitualText'
 import { AmbientSymbols } from './components/AmbientSymbols'
 import { Nav } from './components/Nav'
 import { NavigationSignal, type Signal } from './components/NavigationSignal'
@@ -12,14 +14,10 @@ import cyberspellWordmark from '../assets/Cyberspell logo just text.png'
 const reveal = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .2 }, transition: { duration: .7 } }
 const iconMap = { spotify: Music2, youtube: Video, bandcamp: Radio, soundcloud: Radio, instagram: Camera, email: Mail }
 
-function GlassTelemetry() {
-  return <span className="glass-telemetry" aria-hidden="true">
-    <span className="glass-microtext">0xA7 ∷ 03.F9<br />Δ8 / 11.0C / Ξ2<br />01.7D ∷ 8F.04</span>
-    <span className="glass-chart" />
-  </span>
-}
 
 export function App() {
+  const [trackIndex, setTrackIndex] = useState(0)
+  const selectedTrack = tracks[trackIndex]
   const [artLoaded, setArtLoaded] = useState(false)
   const [activeSection, setActiveSection] = useState('#home')
   const [signal, setSignal] = useState<Signal | null>(null)
@@ -123,20 +121,13 @@ export function App() {
       <section id="music" className="section music-section">
         <motion.div {...reveal}>
           <div className="section-heading"><p className="eyebrow">{terminology.newlyDecoded}</p><h2>{terminology.archive}</h2><span className="signal-line" /></div>
-          <AudioPlayer tracks={tracks} />
+          <AudioPlayer tracks={tracks} trackIndex={trackIndex} setTrackIndex={setTrackIndex} />
           <div className="ritual-terminal">
             <div className="ritual-terminal-label">
               <span className="ritual-terminal-active">ACTIVE</span>
               <span>RITUAL PROTOCOL</span>
             </div>
-            <p className="ritual-terminal-screen">
-              <span>Amon Ra fell when power became arrogance.</span>
-              <span className="ritual-terminal-paragraph">Millennia have passed.</span>
-              <span>Our gods have changed.</span>
-              <span>Our nature has not.</span>
-              <span className="ritual-terminal-paragraph">Those who forget the fall of gods...</span>
-              <strong className="ritual-terminal-paragraph">Are destined to fall like them.<span className="ritual-terminal-caret" aria-hidden="true" /></strong>
-            </p>
+            <RitualText key={selectedTrack?.id} text={selectedTrack?.ritualText} />
             <div className="ritual-terminal-override">SYSTEM OVERRIDE</div>
           </div>
         </motion.div>
@@ -172,10 +163,7 @@ export function App() {
             <p>CYBΞRSPΞLL exists at the intersection of ancient mysticism and futuristic technology.</p>
             <p>Blending dark electronic soundscapes, aggressive rhythms, haunting melodies, and cybernetic textures, the project explores a world where magic is no longer supernatural — it is encoded.</p>
             <p>Created by an experienced musician and composer with deep roots in metal, CYBΞRSPΞLL represents a new chapter in an ongoing musical journey, bringing the intensity, darkness, and melodic depth of metal into the realm of electronic music.</p>
-            <div className="quote-glass">
-              <blockquote><GlassTelemetry />Every composition is an encrypted spell.<br />Every transmission is an invocation.</blockquote>
-              <span className="glass-projector" aria-hidden="true" />
-            </div>
+            <HolographicQuote />
           </div>
         </motion.div>
       </section>
